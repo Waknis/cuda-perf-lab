@@ -6,7 +6,7 @@ How close can a hand-written sum reduction get to CUB, and how many threads shou
 
 | Workload | Measured result | Evidence |
 | --- | --- | --- |
-| FP32 sum reduction | At 67,108,864 elements, the `float4` kernel took **643.22 µs** and CUB took **639.15 µs**. That is **1.0064× CUB's latency**, a 0.64% gap in this run. At 1,048,576 elements the ratio was 1.63×. | [Kernels](kernels/reduction/reduction_kernels.cu) · [Timings](results/rtx_5060_ti/reduction_results.csv) |
+| FP32 sum reduction | At 67,108,864 elements, the `float4` kernel took **643.22 µs** versus **639.15 µs** for CUB in the original sweep. Three fresh runs at that size put the custom kernel **0.39–0.47% behind CUB**. At 1,048,576 elements the original gap was 63%. | [Kernels](kernels/reduction/reduction_kernels.cu) · [Original sweep](results/rtx_5060_ti/reduction_results.csv) · [Three repeats](results/rtx_5060_ti/README.md#repeating-the-67-million-element-reduction) |
 | Row-wise FP32 softmax | One warp per row had the lowest median of the four variants at all four shapes. At 4,096 × 128 it took **10.45 µs** versus **44.78 µs** for one block per row. At 1,024 × 4,096 the gap narrowed to **48.29 vs. 53.47 µs**. | [Kernels](kernels/softmax/softmax_kernels.cu) · [Timings](results/rtx_5060_ti/softmax_results.csv) |
 
 ![At 67 million elements, the float4 reduction approaches CUB's latency. Warp-per-row softmax has lower median latency than block-per-row at each of the four measured shapes.](docs/figures/kernel-latency.png)
