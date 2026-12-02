@@ -112,6 +112,8 @@ __global__ void block_reduce_kernel(const float* input, float* output, std::size
   }
 
   const float row_max = shared[0];
+  // Every warp must read the maximum before the sum reduction reuses shared[0].
+  __syncthreads();
 
   float local_sum = 0.0f;
   for (std::size_t col = tid; col < cols; col += blockDim.x) {

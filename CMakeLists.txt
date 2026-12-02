@@ -111,3 +111,15 @@ target_link_libraries(monte_carlo_bench PRIVATE CUDA::cudart CUDA::curand)
 set_target_properties(reduction_bench PROPERTIES CUDA_SEPARABLE_COMPILATION OFF)
 set_target_properties(softmax_bench PROPERTIES CUDA_SEPARABLE_COMPILATION OFF)
 set_target_properties(monte_carlo_bench PROPERTIES CUDA_SEPARABLE_COMPILATION OFF)
+
+include(CTest)
+if(BUILD_TESTING)
+  find_program(COMPUTE_SANITIZER compute-sanitizer HINTS "${CUDAToolkit_BIN_DIR}")
+  if(COMPUTE_SANITIZER)
+    add_test(NAME softmax_block_racecheck
+      COMMAND "${COMPUTE_SANITIZER}" --tool racecheck --error-exitcode 1
+              $<TARGET_FILE:softmax_bench> --variant block_reduce
+              --rows 257 --cols 129 --iters 1 --warmup 0 --seed 123
+    )
+  endif()
+endif()
