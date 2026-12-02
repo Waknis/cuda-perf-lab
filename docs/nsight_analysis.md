@@ -1,12 +1,12 @@
 # Nsight Compute Analysis
 
-Do not fill this file with guessed numbers. Values below come from files under
-`results/rtx_5060_ti/`.
-
-Benchmark latency and effective bandwidth come from
-`results/rtx_5060_ti/reduction_results.csv` and
-`results/rtx_5060_ti/softmax_results.csv`. Profiling counters come from the
-Nsight Compute `.ncu-rep` files in `results/rtx_5060_ti/ncu/`.
+This file describes a historical profiling session on the RTX 5060 Ti. The
+reduction timings use the original CSV. The softmax timings and profiles
+predate the shared-memory synchronization fix in the block kernel. For current
+softmax comparisons, use the corrected benchmark sweep. [Reduction CSV](../results/rtx_5060_ti/reduction_results.csv) ·
+[Historical softmax CSV](https://github.com/Waknis/cuda-perf-lab/blob/4227f8a89ef7fd7b72250ca60584fd578e0a23ed/results/rtx_5060_ti/softmax_results.csv) ·
+[Current softmax CSV](../results/rtx_5060_ti/softmax_results.csv) ·
+[Nsight reports](../results/rtx_5060_ti/ncu/)
 
 ## Hardware
 
@@ -142,13 +142,11 @@ next experiment: Compare CUB's two-kernel policy with the custom vectorized firs
   overhead.
 - Whether CUB uses a different launch strategy or fewer bottleneck symptoms.
 
-## Softmax Nsight Evidence
+## Historical softmax profiles
 
-The softmax values below use only `softmax_results.csv` and the
-`softmax_*.ncu-rep` files under `results/rtx_5060_ti/ncu/`. Benchmark rows and
-Nsight profiler rows are related by shape, but they are separate measurements.
-If a metric was absent from the extracted report data, it is written as
-`not captured`.
+Each profile captures a different shape. The original block kernel could
+overwrite the shared row maximum before every warp had read it. Its counters
+and timing below describe that earlier implementation. [Corrected run and test](../results/rtx_5060_ti/softmax_README.md)
 
 ### stable_two_pass
 
@@ -204,20 +202,13 @@ interpretation: The warp-per-row kernel is the fastest softmax variant in the be
 next experiment: Repeat benchmark runs and profile warp_small_row on the 1024 x 4096 shape to confirm whether the large-row result is stable.
 ```
 
-## Softmax Benchmark vs Profiler Evidence
+## Interpreting the softmax profiles
 
-- Fastest CSV variant for all four measured shapes: `warp_small_row`.
-- Highest estimated effective bandwidth for all four measured shapes:
-  `warp_small_row`.
-- Small-row behavior matches the expected model: the warp-per-row path avoids
-  block-wide synchronization and performs row reductions with shuffle
-  instructions.
-- The measured large-row behavior also favors `warp_small_row` in this run, but
-  that should be treated as implementation-specific until repeated runs and
-  additional profiling confirm it.
-- The profiled softmax variants all report long scoreboard as the top captured
-  stall reason, which is consistent with memory dependency being important in
-  row-wise softmax.
+Long scoreboard was the most frequent captured stall for each profiled
+kernel, consistent with warps waiting on memory dependencies. The three
+profiles use different shapes, so comparisons of occupancy or throughput
+also reflect differences in workload. The corrected benchmark measures all
+four implementations on each shape. [Corrected benchmark](softmax_notes.md)
 
 ## Monte Carlo Nsight Template
 

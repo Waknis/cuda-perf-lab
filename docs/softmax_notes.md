@@ -65,30 +65,26 @@ traffic, row reductions, and synchronization overhead. The useful question is
 not just "how many exponentials?" but also how often the row is reread and how
 efficiently reductions are performed.
 
-## RTX 5060 Ti Benchmark Evidence
+## Warp and block latency on the RTX 5060 Ti
 
-Source: `results/rtx_5060_ti/softmax_results.csv`.
+Each entry is median CUDA-event latency in microseconds from the December 2,
+2026 CSV run. Each shape used 10 warmups, 100 timed iterations, and seed 1234.
 
-| shape | fastest variant | median us | best bandwidth variant | bandwidth GB/s |
-| --- | --- | --- | --- | --- |
-| `4096 x 128` | `warp_small_row` | `10.36799978` | `warp_small_row` | `809.0864366` |
-| `4096 x 512` | `warp_small_row` | `20.25599964` | `warp_small_row` | `1656.518197` |
-| `4096 x 1024` | `warp_small_row` | `45.64800113` | `warp_small_row` | `1470.138064` |
-| `1024 x 4096` | `warp_small_row` | `48.49600047` | `warp_small_row` | `1383.802032` |
+| Rows × columns | Stable one thread per row | One block per row | One warp per row |
+| --- | ---: | ---: | ---: |
+| 4,096 × 128 | 35.42 | 44.78 | 10.45 |
+| 4,096 × 512 | 122.08 | 50.50 | 20.26 |
+| 4,096 × 1,024 | 238.82 | 62.85 | 43.07 |
+| 1,024 × 4,096 | 871.26 | 53.47 | 48.29 |
 
-In this run, `warp_small_row` was fastest and had the highest estimated
-effective bandwidth for every measured shape. That agrees with the intended
-small-row design: a warp can reduce a row with shuffle operations and avoid
-block-wide synchronization. Its win at `1024 x 4096` is useful evidence for this
-implementation, but it should not be generalized without repeated runs and
-additional profiling at that large-row shape.
+The warp kernel had the lowest median of all four implementations at each
+shape. Its advantage over the block kernel narrowed as rows widened. The
+warp kernel assigns eight independent rows to a 256-thread block. The block
+kernel assigns those same 256 threads to a single row and uses shared memory
+for both reductions. The two strategies trade parallelism within a row for
+parallelism across rows. [All four variants and errors](../results/rtx_5060_ti/softmax_results.csv)
 
-The one-thread-per-row `stable_two_pass` baseline is numerically stable but slow
-because every row reduction is serial within one thread. `block_reduce` improves
-large-row parallelism substantially; for `1024 x 4096`, its median latency was
-`56.04799837 us` versus `917.6319838 us` for `stable_two_pass`.
-
-Nsight reports under `results/rtx_5060_ti/ncu/` recorded long scoreboard as the
-top captured stall reason for the profiled softmax variants. That supports the
-expected model that memory dependency and row-wise reduction traffic matter,
-while still keeping benchmark data and profiler data separate.
+The block kernel includes a barrier after loading the row maximum so every
+warp reads it before the shared buffer is overwritten by the sum reduction.
+The current timing sweep includes this barrier. The Nsight captures predate
+the fix. [Run details and archived results](../results/rtx_5060_ti/softmax_README.md)
