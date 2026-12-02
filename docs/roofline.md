@@ -161,13 +161,9 @@ memory traffic without profiler evidence.
   payoff writes, and CUB reductions.
 - `steps = 64` increases random draws and exponential/log-space stepping work,
   so math and RNG cost should matter more than simple payoff memory traffic.
-- Antithetic variates may reduce standard error for the same requested path
-  count, but the reduction should be confirmed from real benchmark output.
 - Philox is the latency-ratio baseline because it is deterministic and
   parallel-friendly for this staged benchmark.
 
-## What To Record
+## Measured pricing results
 
-After real runs, record latency, paths per second, estimated price, analytical
-price, standard error, confidence interval, and baseline ratio. Do not infer
-speedups or variance reduction without generated CSV/JSON output.
+At 16,777,216 samples and 64 steps, a paired Philox sample averaged two payoffs and yielded a standard error of 0.00179, versus 0.00359 for ordinary Philox. CUDA events cover path simulation and both payoff reductions together. The workload's raw data includes timings and 95% confidence intervals for all four configurations. [Pricing results](../results/rtx_5060_ti/monte_carlo_README.md)

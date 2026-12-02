@@ -3,7 +3,8 @@
 This file describes a historical profiling session on the RTX 5060 Ti. The
 reduction timings use the original CSV. The softmax timings and profiles
 predate the shared-memory synchronization fix in the block kernel. For current
-softmax comparisons, use the corrected benchmark sweep. [Reduction CSV](../results/rtx_5060_ti/reduction_results.csv) ·
+softmax comparisons, use the corrected benchmark sweep and the matched profiles
+of both kernels at 1,024 × 4,096. [Matched profiles](../results/rtx_5060_ti/softmax_matched_profile.md) · [Reduction CSV](../results/rtx_5060_ti/reduction_results.csv) ·
 [Historical softmax CSV](https://github.com/Waknis/cuda-perf-lab/blob/4227f8a89ef7fd7b72250ca60584fd578e0a23ed/results/rtx_5060_ti/softmax_results.csv) ·
 [Current softmax CSV](../results/rtx_5060_ti/softmax_results.csv) ·
 [Nsight reports](../results/rtx_5060_ti/ncu/)
@@ -199,7 +200,6 @@ global load behavior: 32 byte/sector
 shared memory usage: 1024 byte/block total, 0 byte/block dynamic, 0 byte/block static
 top warp stall reason: long scoreboard, 8.019646 inst
 interpretation: The warp-per-row kernel is the fastest softmax variant in the benchmark CSV for every measured shape and is especially aligned with the profiled small-row case. The large-row win in the CSV should be treated as implementation-specific, not a universal softmax rule.
-next experiment: Repeat benchmark runs and profile warp_small_row on the 1024 x 4096 shape to confirm whether the large-row result is stable.
 ```
 
 ## Interpreting the softmax profiles
@@ -210,65 +210,6 @@ profiles use different shapes, so comparisons of occupancy or throughput
 also reflect differences in workload. The corrected benchmark measures all
 four implementations on each shape. [Corrected benchmark](softmax_notes.md)
 
-## Monte Carlo Nsight Template
+## Profiling the Monte Carlo simulation
 
-Monte Carlo profiler rows should be filled only from
-`results/rtx_5060_ti/ncu/monte_carlo_*.ncu-rep`. If a metric is absent from the
-report, write `not captured`.
-
-### gpu_naive_curand
-
-```text
-input paths: TODO
-input steps: TODO
-median benchmark latency: TODO
-paths per second: TODO
-profiled kernel: TODO
-achieved occupancy: TODO
-register count: TODO
-memory throughput: TODO
-global load/store behavior: TODO
-shared memory usage: TODO
-warp stall reasons: TODO
-special function or math pipeline notes: TODO
-interpretation: TODO
-next experiment: TODO
-```
-
-### gpu_philox
-
-```text
-input paths: TODO
-input steps: TODO
-median benchmark latency: TODO
-paths per second: TODO
-profiled kernel: TODO
-achieved occupancy: TODO
-register count: TODO
-memory throughput: TODO
-global load/store behavior: TODO
-shared memory usage: TODO
-warp stall reasons: TODO
-special function or math pipeline notes: TODO
-interpretation: TODO
-next experiment: TODO
-```
-
-### gpu_philox_antithetic
-
-```text
-input paths: TODO
-input steps: TODO
-median benchmark latency: TODO
-paths per second: TODO
-profiled kernel: TODO
-achieved occupancy: TODO
-register count: TODO
-memory throughput: TODO
-global load/store behavior: TODO
-shared memory usage: TODO
-warp stall reasons: TODO
-special function or math pipeline notes: TODO
-interpretation: TODO
-next experiment: TODO
-```
+The finance sweep records CUDA-event timings and estimator standard errors. To collect Nsight counters for XORWOW, Philox, and paired Philox at one and 64 time steps, run `bash scripts/profile_monte_carlo_ncu.sh` from the repository root. [Timing and pricing results](../results/rtx_5060_ti/monte_carlo_README.md) · [Profile script](../scripts/profile_monte_carlo_ncu.sh)

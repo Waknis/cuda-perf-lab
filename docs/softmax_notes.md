@@ -86,5 +86,6 @@ parallelism across rows. [All four variants and errors](../results/rtx_5060_ti/s
 
 The block kernel includes a barrier after loading the row maximum so every
 warp reads it before the shared buffer is overwritten by the sum reduction.
-The current timing sweep includes this barrier. The Nsight captures predate
-the fix. [Run details and archived results](../results/rtx_5060_ti/softmax_README.md)
+The current timing sweep and the matched 1,024 × 4,096 profiles include this
+barrier. [Matched counters](../results/rtx_5060_ti/softmax_matched_profile.md) ·
+[Run details and archived results](../results/rtx_5060_ti/softmax_README.md)

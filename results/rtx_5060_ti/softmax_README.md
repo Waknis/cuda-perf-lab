@@ -29,7 +29,8 @@ after building with the release preset.
 ctest --test-dir build/release --output-on-failure -R softmax_block_racecheck
 ```
 
-The checked-in Nsight softmax captures predate the fix. The original benchmark
-files are available with that implementation. [Archived CSV](https://github.com/Waknis/cuda-perf-lab/blob/4227f8a89ef7fd7b72250ca60584fd578e0a23ed/results/rtx_5060_ti/softmax_results.csv) ·
+The matched Nsight profiles compare the corrected block kernel and the warp kernel at
+1,024 × 4,096. The three earlier binary captures and their original benchmark files
+describe the implementation before the fix. [Matched profiles](softmax_matched_profile.md) · [Archived CSV](https://github.com/Waknis/cuda-perf-lab/blob/4227f8a89ef7fd7b72250ca60584fd578e0a23ed/results/rtx_5060_ti/softmax_results.csv) ·
 [Archived JSON](https://github.com/Waknis/cuda-perf-lab/blob/4227f8a89ef7fd7b72250ca60584fd578e0a23ed/results/rtx_5060_ti/softmax_results.json) ·
 [Profiler notes](../../docs/nsight_analysis.md)
